@@ -1,0 +1,55 @@
+pluginManagement {
+    def flutterSdkPath = {
+        def properties = new Properties()
+        def localProps = file("local.properties")
+        if (localProps.exists()) {
+            localProps.withInputStream { properties.load(it) }
+        }
+        def p = properties.getProperty("flutter.sdk")
+        if (p == null) {
+            p = System.getenv("FLUTTER_ROOT")
+        }
+        assert p != null, "flutter.sdk not set in local.properties"
+        return p
+    }()
+    // Flutter 3.47.2 moved/renamed the loader in some distributions.
+    // Try the classic path first, then any loader-like dir, else rely on Gradle Plugin Portal.
+    def classicLoader = new File("$flutterSdkPath/packages/flutter_tools/gradle/app_plugin_loader")
+    if (classicLoader.exists()) {
+        includeBuild("$flutterSdkPath/packages/flutter_tools/gradle/app_plugin_loader")
+    } else {
+        def gradleDir = new File("$flutterSdkPath/packages/flutter_tools/gradle")
+        def found = null
+        if (gradleDir.exists()) {
+            gradleDir.eachDir { d ->
+                if (d.name.contains("loader") && new File(d, "settings.gradle").exists()) {
+                    found = d
+                }
+            }
+        }
+        if (found != null) {
+            includeBuild(found.absolutePath)
+        }
+    }
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    // If Flutter 3.47.2 does not ship app_plugin_loader folder, resolve the loader from Maven instead of failing
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "dev.flutter.flutter-plugin-loader") {
+                useModule("dev.flutter:flutter-gradle-plugin:1.0.0")
+            }
+        }
+    }
+}
+
+plugins {
+    id "dev.flutter.flutter-plugin-loader" version "1.0.0"
+    id "com.android.application" version "8.7.3" apply false
+    id "org.jetbrains.kotlin.android" version "2.1.0" apply false
+}
+
+include ":app"

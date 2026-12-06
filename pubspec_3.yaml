@@ -1,0 +1,28 @@
+name: miyar_issuer
+description: "تطبيق إصدار رموز تفعيل مِعيار - خاص بالمطور فقط - بدون خادم"
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  sqflite: ^2.3.0
+  path: ^1.9.0
+  crypto: ^3.0.0
+  shared_preferences: ^2.2.0
+  url_launcher: ^6.2.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/
+  fonts:
+    - family: DroidKufi
+      fonts:
+        - asset: assets/fonts/DroidKufi-Regular.ttf
+        - asset: assets/fonts/DroidKufi-Bold.ttf
+          weight: 700
